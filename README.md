@@ -1,3 +1,73 @@
+# SonaLyrics
+
+[![JitPack](https://jitpack.io/v/SonaraHQ/SonaLyrics.svg)](https://jitpack.io/#SonaraHQ/SonaLyrics)
+
+SonaLyrics is a fork of [LavaLyrics](https://github.com/topi314/LavaLyrics) by topi314, maintained by SonaraHQ. It takes
+fixes that are still waiting upstream, so we don't have to wait for a LavaLyrics release to ship them. The packages, the
+plugin name (`lavalyrics-plugin`), the config (`plugins.lavalyrics`), the REST endpoints and the events are the same as
+LavaLyrics', so lyrics sources such as [SonaraSrc](https://github.com/SonaraHQ/SonaraSrc) and LavaSrc and clients that
+look for `lavalyrics-plugin` keep working. It is published under its own Maven coordinates.
+
+SonaLyrics replaces LavaLyrics. Don't install both.
+
+### Changes from LavaLyrics
+
+SonaLyrics is based on LavaLyrics 1.1.0 plus the unreleased
+[LavaLyrics#15](https://github.com/topi314/LavaLyrics/pull/15) (sources are asked in the configured order), and adds
+the following.
+
+- When a lyrics source throws, the next source is tried instead of failing the whole lookup. It only fails when every
+  source failed, so a track that no source has lyrics for still gets a 204 instead of a 500
+  (from [LavaLyrics#14](https://github.com/topi314/LavaLyrics/pull/14)).
+- Live lyrics send a `LyricsNotFoundEvent` when every source failed, instead of nothing.
+- A live lyrics subscription is removed when its player is destroyed. Before, a new player in the same guild got live
+  lyrics without subscribing.
+
+### Using SonaLyrics with Lavalink
+
+Replace `x.y.z` with the latest release. A commit hash works as the version too.
+
+```yaml
+lavalink:
+  plugins:
+    - dependency: "com.github.SonaraHQ.SonaLyrics:lavalyrics-plugin:x.y.z"
+      repository: "https://jitpack.io"
+```
+
+Configure it under `plugins.lavalyrics`, as described in [Configuration](#configuration).
+
+The fix for failing sources lives in `LyricsManager`, in the `lavalyrics` module. A plugin that bundles its own copy of
+that module can end up providing the `LyricsManager` Lavalink uses: LavaSrc bundles `lavalyrics` 1.0.0, so with LavaSrc
+installed that fix doesn't apply until LavaSrc bundles SonaLyrics or a LavaLyrics release with the fix. The other
+changes are in the plugin itself and always apply.
+
+### Using SonaLyrics with Lavaplayer
+
+```kotlin
+repositories {
+    mavenCentral()
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    implementation("com.github.SonaraHQ.SonaLyrics:lavalyrics:x.y.z")
+}
+```
+
+When other libraries pull in LavaLyrics as well, swap it out so only SonaLyrics ends up on the classpath:
+
+```kotlin
+configurations.all {
+    resolutionStrategy.dependencySubstitution {
+        val version = "x.y.z"
+        substitute(module("com.github.topi314.lavalyrics:lavalyrics")).using(module("com.github.SonaraHQ.SonaLyrics:lavalyrics:$version"))
+        substitute(module("com.github.topi314.lavalyrics:lavalyrics-plugin-api")).using(module("com.github.SonaraHQ.SonaLyrics:lavalyrics-plugin-api:$version"))
+    }
+}
+```
+
+Everything below is LavaLyrics' own README.
+
 [![](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fmaven.topi.wtf%2Freleases%2Fcom%2Fgithub%2Ftopi314%2Flavalyrics%2Flavalyrics%2Fmaven-metadata.xml)](https://maven.topi.wtf/#/releases/com/github/topi314/lavalyrics/lavalyrics)
 
 # LavaLyrics
