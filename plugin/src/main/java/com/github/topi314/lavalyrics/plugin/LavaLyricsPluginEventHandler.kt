@@ -34,7 +34,7 @@ class LavaLyricsPluginEventHandler(
     }
 
     override fun onDestroyPlayer(context: ISocketContext, player: IPlayer) {
-        subscribedPlayers[player.guildId.toString()]?.remove(player.guildId)
+        subscribedPlayers[context.sessionId]?.remove(player.guildId)
     }
 
     class PlayerListener(
