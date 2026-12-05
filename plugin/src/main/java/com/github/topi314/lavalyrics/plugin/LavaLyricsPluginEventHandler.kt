@@ -11,6 +11,8 @@ import com.sedmelluq.discord.lavaplayer.track.TrackMarker
 import dev.arbjerg.lavalink.api.IPlayer
 import dev.arbjerg.lavalink.api.ISocketContext
 import dev.arbjerg.lavalink.api.PluginEventHandler
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 
 @Component
@@ -42,10 +44,20 @@ class LavaLyricsPluginEventHandler(
         private val socketContext: ISocketContext,
         private val guildId: Long,
     ) : AudioEventAdapter() {
+        companion object {
+            private val log: Logger = LoggerFactory.getLogger(PlayerListener::class.java)
+        }
+
         override fun onTrackStart(player: AudioPlayer, track: AudioTrack) {
             val config: LyricsSubscriptionConfig = plugin.subscribedPlayers[socketContext.sessionId]?.get(guildId) ?: return
 
-            val lyrics = plugin.lyricsManager.loadLyrics(track, config.skipTrackSource)
+            // the listener must not throw: tell the client there are no lyrics when every source failed
+            val lyrics = try {
+                plugin.lyricsManager.loadLyrics(track, config.skipTrackSource)
+            } catch (e: Exception) {
+                log.error("Failed to load lyrics for track {}", track.identifier, e)
+                null
+            }
             if (lyrics == null || lyrics.lines == null || lyrics.lines!!.isEmpty()) {
                 socketContext.sendMessage(LyricsNotFoundEvent.serializer(), LyricsNotFoundEvent(guildId.toString()))
                 return
