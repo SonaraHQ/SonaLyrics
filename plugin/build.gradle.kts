@@ -11,6 +11,8 @@ base {
 
 lavalinkPlugin {
     name = "lavalyrics-plugin"
+    // the group is SonaLyrics' own, but the classes keep the LavaLyrics package
+    path = "com.github.topi314.lavalyrics"
     apiVersion = "4.0.5"
     serverVersion = "4.0.8"
     configurePublishing = false

@@ -46,7 +46,7 @@ class LavaLyricsPlugin(
     }
 
     init {
-        log.info("Loading LavaLyrics plugin...")
+        log.info("Loading SonaLyrics plugin...")
     }
 
     @PostMapping("/v4/sessions/{sessionId}/players/{guildId}/lyrics/subscribe")
