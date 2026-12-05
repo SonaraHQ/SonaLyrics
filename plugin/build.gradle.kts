@@ -33,6 +33,15 @@ tasks.named("jar") {
     dependsOn(":main:jar")
 }
 
+// Compile against SonaPlayer for SeekAwareTrackMarkerHandler. At runtime the plugin uses whatever the server has:
+// SonaPlayer on SonaLink, Lavaplayer on Lavalink (see LineHandler).
+configurations.named("compileClasspath") {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("dev.arbjerg:lavaplayer")).using(module("com.github.SonaraHQ.SonaPlayer:lavaplayer:1.0.0"))
+        substitute(module("dev.arbjerg:lava-common")).using(module("com.github.SonaraHQ.SonaPlayer:lava-common:1.0.0"))
+    }
+}
+
 dependencies {
     implementation(projects.main)
     implementation(projects.protocol)

@@ -8,7 +8,6 @@ import com.github.topi314.lavalyrics.protocol.LyricsNotFoundEvent
 import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager
 import com.sedmelluq.discord.lavaplayer.tools.io.MessageInput
 import com.sedmelluq.discord.lavaplayer.track.AudioTrack
-import com.sedmelluq.discord.lavaplayer.track.TrackMarker
 import dev.arbjerg.lavalink.api.ISocketContext
 import dev.arbjerg.lavalink.api.ISocketServer
 import org.slf4j.Logger
@@ -77,8 +76,7 @@ class LavaLyricsPlugin(
 
         socketContext.sendMessage(LyricsFoundEvent.serializer(), LyricsFoundEvent(guildId, lyrics.toLyrics(pluginInfoModifiers)))
 
-        // Add a marker for the first line
-        player.track?.addMarker(TrackMarker(lyrics.lines!![0].timestamp.toMillis(), LineHandler(socketContext, pluginInfoModifiers, guildId.toLong(), player.track!!, lyrics.lines!!)))
+        LineHandler.start(socketContext, pluginInfoModifiers, guildId.toLong(), player.track!!, lyrics.lines!!)
         return ResponseEntity.noContent().build()
     }
 

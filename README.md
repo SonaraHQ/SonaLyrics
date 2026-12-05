@@ -22,6 +22,11 @@ the following.
 - Live lyrics send a `LyricsNotFoundEvent` when every source failed, instead of nothing.
 - A live lyrics subscription is removed when its player is destroyed. Before, a new player in the same guild got live
   lyrics without subscribing.
+- On [SonaLink](https://github.com/SonaraHQ/SonaLink), live lyrics follow a backwards seek: the line at the new position
+  is sent as skipped and the next lines follow from there
+  ([LavaLyrics#12](https://github.com/topi314/LavaLyrics/issues/12)). This uses `SeekAwareTrackMarkerHandler` from
+  [SonaPlayer](https://github.com/SonaraHQ/SonaPlayer). Lavalink's Lavaplayer doesn't report these seeks, so on Lavalink
+  live lyrics still pick up only once the track reaches the old position again.
 
 ### Using SonaLyrics with Lavalink
 
