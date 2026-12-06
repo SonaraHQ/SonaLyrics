@@ -1,0 +1,14 @@
+# Change Log
+
+## SonaLyrics 1.0.0 -- 2026-12-06
+First SonaLyrics release, based on LavaLyrics 1.1.0 plus https://github.com/topi314/LavaLyrics/pull/15. The packages,
+the plugin name (`lavalyrics-plugin`), the config, the REST endpoints and the events are unchanged, and it is published
+on JitPack as `com.github.SonaraHQ.SonaLyrics:lavalyrics-plugin:1.0.0`.
+
+* When a lyrics source throws, the next source is tried instead of failing the whole lookup, and a track no source has
+  lyrics for gets a 204 instead of a 500, from https://github.com/topi314/LavaLyrics/pull/14
+* On SonaLink, live lyrics follow a backwards seek, using SonaPlayer's `SeekAwareTrackMarkerHandler`
+  (https://github.com/topi314/LavaLyrics/issues/12). On Lavalink they behave as before.
+* Live lyrics send a `LyricsNotFoundEvent` when every source failed, instead of nothing
+* A live lyrics subscription is removed when its player is destroyed, so a new player in the same guild no longer gets
+  live lyrics without subscribing

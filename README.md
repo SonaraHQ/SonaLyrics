@@ -12,9 +12,9 @@ SonaLyrics replaces LavaLyrics. Don't install both.
 
 ### Changes from LavaLyrics
 
-SonaLyrics is based on LavaLyrics 1.1.0 plus the unreleased
+SonaLyrics 1.0.0 is based on LavaLyrics 1.1.0 plus the unreleased
 [LavaLyrics#15](https://github.com/topi314/LavaLyrics/pull/15) (sources are asked in the configured order), and adds
-the following.
+the following. See the [changelog](CHANGELOG.md) for each release.
 
 - When a lyrics source throws, the next source is tried instead of failing the whole lookup. It only fails when every
   source failed, so a track that no source has lyrics for still gets a 204 instead of a 500
@@ -30,12 +30,12 @@ the following.
 
 ### Using SonaLyrics with Lavalink
 
-Replace `x.y.z` with the latest release. A commit hash works as the version too.
+The examples use `1.0.0`, the latest release. A commit hash works as the version too.
 
 ```yaml
 lavalink:
   plugins:
-    - dependency: "com.github.SonaraHQ.SonaLyrics:lavalyrics-plugin:x.y.z"
+    - dependency: "com.github.SonaraHQ.SonaLyrics:lavalyrics-plugin:1.0.0"
       repository: "https://jitpack.io"
 ```
 
@@ -55,7 +55,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.SonaraHQ.SonaLyrics:lavalyrics:x.y.z")
+    implementation("com.github.SonaraHQ.SonaLyrics:lavalyrics:1.0.0")
 }
 ```
 
@@ -64,7 +64,7 @@ When other libraries pull in LavaLyrics as well, swap it out so only SonaLyrics 
 ```kotlin
 configurations.all {
     resolutionStrategy.dependencySubstitution {
-        val version = "x.y.z"
+        val version = "1.0.0"
         substitute(module("com.github.topi314.lavalyrics:lavalyrics")).using(module("com.github.SonaraHQ.SonaLyrics:lavalyrics:$version"))
         substitute(module("com.github.topi314.lavalyrics:lavalyrics-plugin-api")).using(module("com.github.SonaraHQ.SonaLyrics:lavalyrics-plugin-api:$version"))
     }
