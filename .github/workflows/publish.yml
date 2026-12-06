@@ -55,6 +55,9 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-latest
+    # uploading the jars to the release needs write access, which new repositories don't give by default
+    permissions:
+      contents: write
     if: github.event_name == 'release'
     steps:
       - name: Checkout
