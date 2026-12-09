@@ -1,41 +1,46 @@
 plugins {
-    id "org.jetbrains.kotlin.jvm" version "1.9.0" apply false
-    id "org.jetbrains.kotlin.plugin.serialization" version "1.9.0" apply false
+    id "org.jetbrains.kotlin.jvm" version "1.9.25" apply false
+    id "org.jetbrains.kotlin.plugin.serialization" version "1.9.25" apply false
 }
 
 allprojects {
     group = "com.github.SonaraHQ.SonaLyrics"
 
     repositories {
-        mavenLocal()
         mavenCentral()
-        maven { url "https://maven.lavalink.dev/releases" }
-        maven { url "https://maven.lavalink.dev/snapshots" }
-        maven { url "https://jitpack.io" }
-        jcenter()
+        maven { url = "https://maven.lavalink.dev/releases" }
+        maven { url = "https://jitpack.io" }
+        // the Lavalink Gradle plugin adds these repositories again, unfiltered
+        withType(MavenArtifactRepository).configureEach { repo ->
+            switch (repo.url.toString()) {
+                case "https://maven.lavalink.dev/releases":
+                    repo.content { includeGroupAndSubgroups "dev.arbjerg" }
+                    break
+                case "https://maven.lavalink.dev/snapshots":
+                    repo.content { excludeGroupByRegex ".*" }
+                    break
+                case "https://jitpack.io":
+                    repo.content { includeGroup "com.github.SonaraHQ.SonaPlayer" }
+                    break
+            }
+        }
     }
 }
 
 def getGitVersion() {
-    def versionStr = new ByteArrayOutputStream()
-    def result = exec {
-        standardOutput versionStr
-        errorOutput versionStr
-        ignoreExitValue true
+    def tag = providers.exec {
+        ignoreExitValue = true
         commandLine "git", "describe", "--exact-match", "--tags"
     }
-    if (result.exitValue == 0) {
-        return [versionStr.toString().trim(), false]
+    if (tag.result.get().exitValue == 0) {
+        return [tag.standardOutput.asText.get().trim(), false]
     }
 
-    versionStr = new ByteArrayOutputStream()
-    exec {
-        standardOutput versionStr
-        errorOutput versionStr
+    def hash = providers.exec {
         commandLine "git", "rev-parse", "--short", "HEAD"
     }
 
-    return [versionStr.toString().trim(), true]
+    return [hash.standardOutput.asText.get().trim(), true]
 }
 
 subprojects {
@@ -46,6 +51,6 @@ subprojects {
     apply plugin: "maven-publish"
 
     def (versionStr, isSnapshot) = getGitVersion()
-    version versionStr
+    version = versionStr
     println "Version: " + versionStr
 }
