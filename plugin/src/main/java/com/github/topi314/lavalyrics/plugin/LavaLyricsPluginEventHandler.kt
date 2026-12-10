@@ -13,6 +13,7 @@ import dev.arbjerg.lavalink.api.PluginEventHandler
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import java.util.concurrent.ConcurrentHashMap
 
 @Component
 class LavaLyricsPluginEventHandler(
@@ -20,10 +21,11 @@ class LavaLyricsPluginEventHandler(
     private val pluginInfoModifiers: List<LyricsPluginInfoModifier>
 ) : PluginEventHandler() {
 
-    val subscribedPlayers = mutableMapOf<String, MutableMap<Long, LyricsSubscriptionConfig>>()
+    // written from REST threads, the WebSocket thread and player events
+    val subscribedPlayers = ConcurrentHashMap<String, ConcurrentHashMap<Long, LyricsSubscriptionConfig>>()
 
     override fun onWebSocketOpen(context: ISocketContext, resumed: Boolean) {
-        this.subscribedPlayers[context.sessionId] = mutableMapOf()
+        this.subscribedPlayers[context.sessionId] = ConcurrentHashMap()
     }
 
     override fun onSocketContextDestroyed(context: ISocketContext) {
