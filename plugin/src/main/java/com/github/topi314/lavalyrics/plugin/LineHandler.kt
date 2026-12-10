@@ -16,8 +16,10 @@ open class LineHandler(
     protected val track: AudioTrack,
     protected val lines: List<AudioLyrics.Line>,
 ) : TrackMarkerHandler {
+    // stop() comes from another thread than the marker calls, so they all hold the handler's lock
     protected var currentLine = 0
     protected var marker: TrackMarker? = null
+    protected var stopped = false
 
     companion object {
         // Only SonaPlayer (used by SonaLink) has this interface. Lavaplayer doesn't tell handlers about seeks that don't
@@ -35,21 +37,35 @@ open class LineHandler(
             guildId: Long,
             track: AudioTrack,
             lines: List<AudioLyrics.Line>,
-        ) {
+        ): LineHandler {
             val handler = if (seekAware) {
                 seekAwareLineHandler(context, pluginInfoModifiers, guildId, track, lines)
             } else {
                 LineHandler(context, pluginInfoModifiers, guildId, track, lines)
             }
-            handler.addMarker()
+            synchronized(handler) {
+                handler.addMarker()
+            }
+            return handler
         }
     }
 
+    /** Stops sending lines and removes the marker of the next line. */
+    @Synchronized
+    fun stop() {
+        stopped = true
+        marker?.let {
+            marker = null
+            track.removeMarker(it)
+        }
+    }
+
+    @Synchronized
     override fun handle(state: MarkerState) {
         if (!(state == MarkerState.REACHED || state == MarkerState.LATE || state == MarkerState.BYPASSED)) {
             return
         }
-        if (currentLine >= lines.size) {
+        if (stopped || currentLine >= lines.size) {
             return
         }
 
@@ -74,6 +90,9 @@ open class LineHandler(
     }
 
     protected fun addMarker(timecode: Long) {
+        if (stopped) {
+            return
+        }
         // set before adding: a marker that is already passed is handled right away and moves on to the next one
         val marker = TrackMarker(timecode, this)
         this.marker = marker

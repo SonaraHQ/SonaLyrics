@@ -22,7 +22,7 @@ class LavaLyricsPluginEventHandler(
 ) : PluginEventHandler() {
 
     // written from REST threads, the WebSocket thread and player events
-    val subscribedPlayers = ConcurrentHashMap<String, ConcurrentHashMap<Long, LyricsSubscriptionConfig>>()
+    val subscribedPlayers = ConcurrentHashMap<String, ConcurrentHashMap<Long, LyricsSubscription>>()
 
     override fun onWebSocketOpen(context: ISocketContext, resumed: Boolean) {
         // also called when a session resumes, which keeps its subscriptions
@@ -30,7 +30,7 @@ class LavaLyricsPluginEventHandler(
     }
 
     override fun onSocketContextDestroyed(context: ISocketContext) {
-        this.subscribedPlayers.remove(context.sessionId)
+        this.subscribedPlayers.remove(context.sessionId)?.values?.forEach { it.stop() }
     }
 
     override fun onNewPlayer(context: ISocketContext, player: IPlayer) {
@@ -38,7 +38,19 @@ class LavaLyricsPluginEventHandler(
     }
 
     override fun onDestroyPlayer(context: ISocketContext, player: IPlayer) {
-        subscribedPlayers[context.sessionId]?.remove(player.guildId)
+        subscribedPlayers[context.sessionId]?.remove(player.guildId)?.stop()
+    }
+
+    /** Subscribes the guild, replacing its previous subscription. Returns null when the session is unknown. */
+    fun subscribe(sessionId: String, guildId: Long, skipTrackSource: Boolean): LyricsSubscription? {
+        val subscriptions = subscribedPlayers[sessionId] ?: return null
+        val subscription = LyricsSubscription(skipTrackSource)
+        subscriptions.put(guildId, subscription)?.stop()
+        return subscription
+    }
+
+    fun unsubscribe(sessionId: String, guildId: Long) {
+        subscribedPlayers[sessionId]?.remove(guildId)?.stop()
     }
 
     class PlayerListener(
@@ -51,11 +63,11 @@ class LavaLyricsPluginEventHandler(
         }
 
         override fun onTrackStart(player: AudioPlayer, track: AudioTrack) {
-            val config: LyricsSubscriptionConfig = plugin.subscribedPlayers[socketContext.sessionId]?.get(guildId) ?: return
+            val subscription = plugin.subscribedPlayers[socketContext.sessionId]?.get(guildId) ?: return
 
             // the listener must not throw: tell the client there are no lyrics when every source failed
             val lyrics = try {
-                plugin.lyricsManager.loadLyrics(track, config.skipTrackSource)
+                plugin.lyricsManager.loadLyrics(track, subscription.skipTrackSource)
             } catch (e: Exception) {
                 log.error("Failed to load lyrics for track {}", track.identifier, e)
                 null
@@ -67,13 +79,32 @@ class LavaLyricsPluginEventHandler(
 
             socketContext.sendMessage(LyricsFoundEvent.serializer(), LyricsFoundEvent(guildId.toString(), lyrics.toLyrics(plugin.pluginInfoModifiers)))
 
-            LineHandler.start(socketContext, plugin.pluginInfoModifiers, guildId, track, lyrics.lines!!)
+            subscription.startLines { LineHandler.start(socketContext, plugin.pluginInfoModifiers, guildId, track, lyrics.lines!!) }
         }
 
     }
 
-    data class LyricsSubscriptionConfig(
-        val skipTrackSource: Boolean
-    )
+    /** A guild's subscription, with the handler sending the lines of its current track. */
+    class LyricsSubscription(val skipTrackSource: Boolean) {
+        private var lineHandler: LineHandler? = null
+        private var stopped = false
+
+        /** Stops the previous line handler and starts a new one, unless this subscription was stopped. */
+        @Synchronized
+        fun startLines(start: () -> LineHandler) {
+            if (stopped) {
+                return
+            }
+            lineHandler?.stop()
+            lineHandler = start()
+        }
+
+        @Synchronized
+        fun stop() {
+            stopped = true
+            lineHandler?.stop()
+            lineHandler = null
+        }
+    }
 
 }

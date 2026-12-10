@@ -36,7 +36,11 @@ class SeekAwareLineHandler(
         }
     }
 
+    @Synchronized
     override fun handleSeek(position: Long) {
+        if (stopped) {
+            return
+        }
         val line = lines.indexOfFirst { it.timestamp.toMillis() > position }.let { if (it == -1) lines.size else it }
         if (line >= currentLine) {
             return

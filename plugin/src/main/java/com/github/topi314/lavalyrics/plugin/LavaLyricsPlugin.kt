@@ -56,19 +56,18 @@ class LavaLyricsPlugin(
     ): ResponseEntity<Void> {
         log.debug("session {} guild {} subscribed to lyrics (skipTrackSource: {})", sessionId, guildId, skipTrackSource)
 
-        val config = LavaLyricsPluginEventHandler.LyricsSubscriptionConfig(skipTrackSource)
-
-        if (lavaLyricsPluginEventHandler.subscribedPlayers[sessionId]?.set(guildId.toLong(), config) == null) {
-            return ResponseEntity.noContent().build()
-        }
+        val subscription = lavaLyricsPluginEventHandler.subscribe(sessionId, guildId.toLong(), skipTrackSource)
+            ?: return ResponseEntity.noContent().build()
 
         val socketContext = socketContext(socketServer, sessionId)
         val player = existingPlayer(socketContext, guildId.toLong())
-        if (player.track == null) {
+        val track = player.track ?: return ResponseEntity.noContent().build()
+
+        val lyrics = lyricsManager.loadLyrics(track, subscription.skipTrackSource)
+        // the track may have changed while the lyrics were loading, and its handler must not be replaced
+        if (player.audioPlayer.playingTrack !== track) {
             return ResponseEntity.noContent().build()
         }
-
-        val lyrics = lyricsManager.loadLyrics(player.track, config.skipTrackSource)
         if (lyrics == null || lyrics.lines == null || lyrics.lines!!.isEmpty()) {
             socketContext.sendMessage(LyricsNotFoundEvent.serializer(), LyricsNotFoundEvent(guildId))
             return ResponseEntity.noContent().build()
@@ -76,7 +75,7 @@ class LavaLyricsPlugin(
 
         socketContext.sendMessage(LyricsFoundEvent.serializer(), LyricsFoundEvent(guildId, lyrics.toLyrics(pluginInfoModifiers)))
 
-        LineHandler.start(socketContext, pluginInfoModifiers, guildId.toLong(), player.track!!, lyrics.lines!!)
+        subscription.startLines { LineHandler.start(socketContext, pluginInfoModifiers, guildId.toLong(), track, lyrics.lines!!) }
         return ResponseEntity.noContent().build()
     }
 
@@ -86,7 +85,7 @@ class LavaLyricsPlugin(
         @PathVariable guildId: String
     ): ResponseEntity<Void> {
         log.debug("session {} guild {} unsubscribed from lyrics", sessionId, guildId)
-        lavaLyricsPluginEventHandler.subscribedPlayers[sessionId]?.remove(guildId.toLong())
+        lavaLyricsPluginEventHandler.unsubscribe(sessionId, guildId.toLong())
         return ResponseEntity.noContent().build()
     }
 
