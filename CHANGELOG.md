@@ -1,5 +1,10 @@
 # Change Log
 
+## SonaLyrics 1.0.1 -- 2026-12-10
+* Fixed Lavalink failing to start with SonaLyrics installed (`ClassNotFoundException: SeekAwareTrackMarkerHandler`).
+  Lavalink loads every class of the plugin at startup, and the backwards-seek handler from 1.0.0 needs SonaPlayer. It
+  now only loads on SonaLink. SonaLink was not affected.
+
 ## SonaLyrics 1.0.0 -- 2026-12-06
 First SonaLyrics release, based on LavaLyrics 1.1.0 plus https://github.com/topi314/LavaLyrics/pull/15. The packages,
 the plugin name (`lavalyrics-plugin`), the config, the REST endpoints and the events are unchanged, and it is published
