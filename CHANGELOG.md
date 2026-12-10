@@ -1,6 +1,6 @@
 # Change Log
 
-## SonaLyrics 1.1.0 -- 2026-12-11
+## SonaLyrics 1.1.0 -- 2026-12-10
 * Fixed live lyrics being sent twice after subscribing again during a track, and lines that kept coming after
   unsubscribing until the track ended. Each guild now has one line handler, which is stopped on unsubscribe and when the
   player or session is destroyed.
