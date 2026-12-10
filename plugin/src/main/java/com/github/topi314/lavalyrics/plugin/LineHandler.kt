@@ -1,5 +1,6 @@
 package com.github.topi314.lavalyrics.plugin
 
+import com.github.sonarahq.sonalyrics.seek.seekAwareLineHandler
 import com.github.topi314.lavalyrics.api.LyricsPluginInfoModifier
 import com.github.topi314.lavalyrics.lyrics.AudioLyrics
 import com.github.topi314.lavalyrics.protocol.LyricsLineEvent
