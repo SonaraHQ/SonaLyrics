@@ -27,15 +27,20 @@ the following. See the [changelog](CHANGELOG.md) for each release.
   ([LavaLyrics#12](https://github.com/topi314/LavaLyrics/issues/12)). This uses `SeekAwareTrackMarkerHandler` from
   [SonaPlayer](https://github.com/SonaraHQ/SonaPlayer). Lavalink's Lavaplayer doesn't report these seeks, so on Lavalink
   live lyrics still pick up only once the track reaches the old position again.
+- Live lyrics are sent once per line: subscribing again replaces the previous subscription, and unsubscribing stops the
+  lines right away. Subscriptions survive a session resume.
+- Lyrics for a new track load off the player thread, so they don't hold up the request that starts the track.
+- A guild ID that isn't a number gets a 400, and subscribing on an unknown session a 404.
+- The plugin jar only has SonaLyrics' own classes, since the server provides Kotlin, kotlinx and the Lavalink protocol.
 
 ### Using SonaLyrics with Lavalink
 
-The examples use `1.0.1`, the latest release. A commit hash works as the version too.
+The examples use `1.1.0`, the latest release. A commit hash works as the version too.
 
 ```yaml
 lavalink:
   plugins:
-    - dependency: "com.github.SonaraHQ.SonaLyrics:lavalyrics-plugin:1.0.1"
+    - dependency: "com.github.SonaraHQ.SonaLyrics:lavalyrics-plugin:1.1.0"
       repository: "https://jitpack.io"
 ```
 
@@ -55,7 +60,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.SonaraHQ.SonaLyrics:lavalyrics:1.0.1")
+    implementation("com.github.SonaraHQ.SonaLyrics:lavalyrics:1.1.0")
 }
 ```
 
@@ -64,7 +69,7 @@ When other libraries pull in LavaLyrics as well, swap it out so only SonaLyrics 
 ```kotlin
 configurations.all {
     resolutionStrategy.dependencySubstitution {
-        val version = "1.0.1"
+        val version = "1.1.0"
         substitute(module("com.github.topi314.lavalyrics:lavalyrics")).using(module("com.github.SonaraHQ.SonaLyrics:lavalyrics:$version"))
         substitute(module("com.github.topi314.lavalyrics:lavalyrics-plugin-api")).using(module("com.github.SonaraHQ.SonaLyrics:lavalyrics-plugin-api:$version"))
     }

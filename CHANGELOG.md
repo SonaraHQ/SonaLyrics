@@ -1,5 +1,17 @@
 # Change Log
 
+## SonaLyrics 1.1.0 -- 2026-12-11
+* Fixed live lyrics being sent twice after subscribing again during a track, and lines that kept coming after
+  unsubscribing until the track ended. Each guild now has one line handler, which is stopped on unsubscribe and when the
+  player or session is destroyed.
+* Fixed lyrics subscriptions being lost when a session resumes
+* Lyrics for a new track now load off the player thread. Before, the request that started the track waited for every
+  lyrics source, and playback started only after that.
+* The subscription maps are thread-safe now
+* A guild ID that isn't a number gets a 400 instead of a 500, and subscribing on an unknown session a 404 instead of a 204
+* The plugin jar no longer bundles Kotlin, kotlinx and the Lavalink protocol, which the server provides: 80 KB instead
+  of 3.3 MB
+
 ## SonaLyrics 1.0.1 -- 2026-12-10
 * Fixed Lavalink failing to start with SonaLyrics installed (`ClassNotFoundException: SeekAwareTrackMarkerHandler`).
   Lavalink loads every class of the plugin at startup, and the backwards-seek handler from 1.0.0 needs SonaPlayer. It
