@@ -25,7 +25,8 @@ class LavaLyricsPluginEventHandler(
     val subscribedPlayers = ConcurrentHashMap<String, ConcurrentHashMap<Long, LyricsSubscriptionConfig>>()
 
     override fun onWebSocketOpen(context: ISocketContext, resumed: Boolean) {
-        this.subscribedPlayers[context.sessionId] = ConcurrentHashMap()
+        // also called when a session resumes, which keeps its subscriptions
+        this.subscribedPlayers.putIfAbsent(context.sessionId, ConcurrentHashMap())
     }
 
     override fun onSocketContextDestroyed(context: ISocketContext) {
