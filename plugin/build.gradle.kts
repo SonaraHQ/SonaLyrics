@@ -42,6 +42,17 @@ configurations.named("compileClasspath") {
     }
 }
 
+// The Lavalink gradle plugin puts the whole runtime classpath into the jar. Lavalink and SonaLink already ship Kotlin,
+// kotlinx.serialization and the Lavalink protocol, and the plugin classloader asks the server first, so our copies were
+// never loaded. Our classes don't use kotlinx-datetime (only Lavalink's own protocol classes do, and the server brings
+// those), and the annotations aren't needed at runtime.
+configurations.named("runtimeClasspath") {
+    exclude(group = "org.jetbrains.kotlin")
+    exclude(group = "org.jetbrains.kotlinx")
+    exclude(group = "org.jetbrains", module = "annotations")
+    exclude(group = "dev.arbjerg.lavalink")
+}
+
 dependencies {
     implementation(projects.main)
     implementation(projects.protocol)
