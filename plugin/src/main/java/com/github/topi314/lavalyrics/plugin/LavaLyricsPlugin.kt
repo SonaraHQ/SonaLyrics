@@ -51,16 +51,15 @@ class LavaLyricsPlugin(
     @PostMapping("/v4/sessions/{sessionId}/players/{guildId}/lyrics/subscribe")
     fun subscribeToLyrics(
         @PathVariable sessionId: String,
-        @PathVariable guildId: String,
+        @PathVariable guildId: Long,
         @RequestParam skipTrackSource: Boolean = false
     ): ResponseEntity<Void> {
         log.debug("session {} guild {} subscribed to lyrics (skipTrackSource: {})", sessionId, guildId, skipTrackSource)
 
-        val subscription = lavaLyricsPluginEventHandler.subscribe(sessionId, guildId.toLong(), skipTrackSource)
-            ?: return ResponseEntity.noContent().build()
-
         val socketContext = socketContext(socketServer, sessionId)
-        val player = existingPlayer(socketContext, guildId.toLong())
+        val subscription = lavaLyricsPluginEventHandler.subscribe(sessionId, guildId, skipTrackSource)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Session not found")
+        val player = existingPlayer(socketContext, guildId)
         val track = player.track ?: return ResponseEntity.noContent().build()
 
         val lyrics = lyricsManager.loadLyrics(track, subscription.skipTrackSource)
@@ -69,35 +68,35 @@ class LavaLyricsPlugin(
             return ResponseEntity.noContent().build()
         }
         if (lyrics == null || lyrics.lines == null || lyrics.lines!!.isEmpty()) {
-            socketContext.sendMessage(LyricsNotFoundEvent.serializer(), LyricsNotFoundEvent(guildId))
+            socketContext.sendMessage(LyricsNotFoundEvent.serializer(), LyricsNotFoundEvent(guildId.toString()))
             return ResponseEntity.noContent().build()
         }
 
-        socketContext.sendMessage(LyricsFoundEvent.serializer(), LyricsFoundEvent(guildId, lyrics.toLyrics(pluginInfoModifiers)))
+        socketContext.sendMessage(LyricsFoundEvent.serializer(), LyricsFoundEvent(guildId.toString(), lyrics.toLyrics(pluginInfoModifiers)))
 
-        subscription.startLines { LineHandler.start(socketContext, pluginInfoModifiers, guildId.toLong(), track, lyrics.lines!!) }
+        subscription.startLines { LineHandler.start(socketContext, pluginInfoModifiers, guildId, track, lyrics.lines!!) }
         return ResponseEntity.noContent().build()
     }
 
     @DeleteMapping("/v4/sessions/{sessionId}/players/{guildId}/lyrics/subscribe")
     fun unsubscribeFromLyrics(
         @PathVariable sessionId: String,
-        @PathVariable guildId: String
+        @PathVariable guildId: Long
     ): ResponseEntity<Void> {
         log.debug("session {} guild {} unsubscribed from lyrics", sessionId, guildId)
-        lavaLyricsPluginEventHandler.unsubscribe(sessionId, guildId.toLong())
+        lavaLyricsPluginEventHandler.unsubscribe(sessionId, guildId)
         return ResponseEntity.noContent().build()
     }
 
     @GetMapping("/v4/sessions/{sessionId}/players/{guildId}/track/lyrics")
     fun loadCurrentTrackLyrics(
         @PathVariable sessionId: String,
-        @PathVariable guildId: String,
+        @PathVariable guildId: Long,
         @RequestParam skipTrackSource: Boolean = false
     ): ResponseEntity<Lyrics> {
         log.debug("getCurrentTrackLyrics called with sessionId: {}, guildId: {}, skipTrackSource: {}", sessionId, guildId, skipTrackSource)
         val socketContext = socketContext(socketServer, sessionId)
-        val player = existingPlayer(socketContext, guildId.toLong())
+        val player = existingPlayer(socketContext, guildId)
         if (player.track == null) {
             throw ResponseStatusException(HttpStatus.NOT_FOUND, "No track playing")
         }
