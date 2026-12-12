@@ -12,9 +12,8 @@ SonaLyrics replaces LavaLyrics. Don't install both.
 
 ### Changes from LavaLyrics
 
-SonaLyrics is based on LavaLyrics 1.1.0 plus the unreleased
-[LavaLyrics#15](https://github.com/topi314/LavaLyrics/pull/15) (sources are asked in the configured order), and adds
-the following. See the [changelog](CHANGELOG.md) for each release.
+SonaLyrics is based on LavaLyrics 1.1.0 plus [LavaLyrics#15](https://github.com/topi314/LavaLyrics/pull/15) (sources
+are asked in the configured order), which is merged upstream but not released yet, and adds the following. See the [changelog](CHANGELOG.md) for each release.
 
 - When a lyrics source throws, the next source is tried instead of failing the whole lookup. It only fails when every
   source failed, so a track that no source has lyrics for still gets a 204 instead of a 500
@@ -76,7 +75,8 @@ configurations.all {
 }
 ```
 
-Everything below is LavaLyrics' own README.
+Everything below is LavaLyrics' own README. Its install instructions are for LavaLyrics: for SonaLyrics, use the ones
+above.
 
 [![](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fmaven.topi.wtf%2Freleases%2Fcom%2Fgithub%2Ftopi314%2Flavalyrics%2Flavalyrics%2Fmaven-metadata.xml)](https://maven.topi.wtf/#/releases/com/github/topi314/lavalyrics/lavalyrics)
 
