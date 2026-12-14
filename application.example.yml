@@ -18,12 +18,12 @@ lavalink:
   server:
     password: "youshallnotpass"
     sources:
-      youtube: true
+      youtube: false # removed in SonaLink and deprecated in Lavalink, use https://github.com/lavalink-devs/youtube-source#plugin
       bandcamp: true
       soundcloud: true
       twitch: true
       vimeo: true
-      mixer: true
+      nico: true
       http: true
       local: false
     bufferDurationMs: 400 # The duration of the NAS buffer. Higher values fare better against longer GC pauses. Minimum of 40ms, lower values may introduce pauses.
@@ -34,7 +34,6 @@ lavalink:
     useSeekGhosting: true # Seek ghosting is the effect where whilst a seek is in progress, the audio buffer is read from until empty, or until seek is ready.
     youtubePlaylistLoadLimit: 6 # Number of pages at 100 each
     playerUpdateInterval: 5 # How frequently to send player updates to clients, in seconds
-    youtubeSearchEnabled: true
     soundcloudSearchEnabled: true
     gc-warnings: true
     #ratelimit:
@@ -58,9 +57,12 @@ sentry:
 
 logging:
   file:
-    max-history: 30
-    max-size: 1GB
-  path: ./logs/
+    path: ./logs/
+
+  logback:
+    rollingpolicy:
+      max-file-size: 1GB
+      max-history: 30
 
   level:
     root: INFO
