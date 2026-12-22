@@ -34,7 +34,8 @@ are asked in the configured order), which is merged upstream but not released ye
 
 ### Using SonaLyrics with Lavalink
 
-The examples use `1.1.0`, the latest release. A commit hash works as the version too.
+The examples use `1.1.0`, the latest release. A commit hash works as the version too, and `dev-SNAPSHOT` is the latest
+build of the `dev` branch.
 
 ```yaml
 lavalink:
