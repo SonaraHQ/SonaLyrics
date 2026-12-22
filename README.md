@@ -76,6 +76,11 @@ configurations.all {
 }
 ```
 
+### Contributing
+
+Start from the `dev` branch and open your pull request against it. `dev` is kept up to date with `master`, and every
+change is tested there before a release.
+
 Everything below is LavaLyrics' own README. Its install instructions are for LavaLyrics: for SonaLyrics, use the ones
 above.
 
